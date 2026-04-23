@@ -44,6 +44,7 @@ const GLOBAL_SETTINGS_PATH = join(homedir(), ".pi", "agent", "settings.json");
  *   1. "pi-memory".localPath from {cwd}/.pi/settings.json → join(localPath, "memory.db")
  *   2. Global default: ~/.pi/memory/memory.db  (preserves existing behavior)
  */
+// @lat: [[extension#Configuration Resolution]]
 function resolveDbPath(cwd: string): string {
   // Try reading the local project settings for an explicit localPath override
   try {
@@ -72,6 +73,7 @@ function resolveDbPath(cwd: string): string {
  *   }
  * }
  */
+// @lat: [[extension#Configuration Resolution]]
 function readSettingsConfig(cwd?: string): InjectorConfig {
   const config: InjectorConfig = {};
 
@@ -108,6 +110,7 @@ function readSettingsConfig(cwd?: string): InjectorConfig {
   return config;
 }
 
+// @lat: [[extension#Extension Entry Point]]
 export default function (pi: ExtensionAPI) {
   let store: MemoryStore | null = null;
   let pendingUserMessages: string[] = [];

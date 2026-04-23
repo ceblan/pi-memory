@@ -83,6 +83,7 @@ If nothing worth extracting, return: { "semantic": [], "lessons": [] }`;
 /**
  * Build the consolidation prompt for an LLM call.
  */
+// @lat: [[consolidator#Consolidator#Prompt Construction]]
 export function buildConsolidationPrompt(
   input: ConsolidationInput,
   currentFacts?: { key: string; value: string }[],
@@ -138,6 +139,7 @@ ${messages.join("\n\n")}`;
 /**
  * Parse the LLM's JSON response into structured memory.
  */
+// @lat: [[consolidator#Consolidator#Response Parsing]]
 export function parseConsolidationResponse(text: string): ExtractedMemory {
   // Extract JSON from response (may be wrapped in markdown code blocks)
   const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/) || text.match(/(\{[\s\S]*\})/);
@@ -178,6 +180,7 @@ export function parseConsolidationResponse(text: string): ExtractedMemory {
 /**
  * Apply extracted memory to the store, filtering out derivable/ephemeral entries.
  */
+// @lat: [[consolidator#Consolidator#Derivable Content Filtering]]
 export function applyExtracted(store: MemoryStore, extracted: ExtractedMemory, source: string = "consolidation"): { semantic: number; lessons: number } {
   let semanticCount = 0;
   let lessonCount = 0;

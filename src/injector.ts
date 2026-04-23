@@ -32,6 +32,7 @@ export interface InjectorConfig {
  * Build context block. When `prompt` is provided, uses selective injection
  * (search-based). Otherwise falls back to prefix-based dump.
  */
+// @lat: [[injector#Context Injector#Selective Injection]]
 export function buildContextBlock(store: MemoryStore, cwd?: string, prompt?: string, config?: InjectorConfig): ContextBlock {
   if (prompt?.trim()) {
     return buildSelectiveBlock(store, prompt, cwd, config);

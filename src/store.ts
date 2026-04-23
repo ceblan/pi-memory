@@ -41,6 +41,7 @@ export interface MemoryEvent {
 
 // ─── Store ───────────────────────────────────────────────────────────
 
+// @lat: [[store#MemoryStore]]
 export class MemoryStore {
   private db: DatabaseSync;
   private writeLock: Promise<void> = Promise.resolve();

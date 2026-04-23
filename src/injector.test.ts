@@ -20,6 +20,7 @@ describe("buildContextBlock", () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  // @lat: [[tests#Injector Tests#Empty store returns empty block]]
   it("returns empty for empty store", () => {
     const { text, stats } = buildContextBlock(store);
     assert.equal(text, "");
@@ -27,6 +28,7 @@ describe("buildContextBlock", () => {
     assert.equal(stats.lessons, 0);
   });
 
+  // @lat: [[tests#Injector Tests#Preferences included in fallback mode]]
   it("includes preferences in fallback mode (no prompt)", () => {
     store.setSemantic("pref.editor", "vim", 0.9, "user");
     const { text, stats } = buildContextBlock(store);
@@ -35,6 +37,7 @@ describe("buildContextBlock", () => {
     assert.ok(stats.semantic > 0);
   });
 
+  // @lat: [[tests#Injector Tests#Lessons with DON'T prefix for negative]]
   it("includes lessons with DON'T prefix for negative", () => {
     store.addLesson("Use sed for daily notes", "vault", "user", true);
     const { text } = buildContextBlock(store);
@@ -42,12 +45,14 @@ describe("buildContextBlock", () => {
     assert.ok(text.includes("DON'T:"));
   });
 
+  // @lat: [[tests#Injector Tests#Wrapped in memory tags]]
   it("wraps in <memory> tags", () => {
     const { text } = buildContextBlock(store);
     assert.ok(text.startsWith("<memory>"));
     assert.ok(text.endsWith("</memory>"));
   });
 
+  // @lat: [[tests#Injector Tests#Project context scoped to cwd]]
   it("scopes project context to cwd in fallback mode", () => {
     store.setSemantic("project.rosie.lang", "java", 0.9, "consolidation");
     store.setSemantic("project.other.lang", "python", 0.5, "consolidation");
@@ -59,6 +64,7 @@ describe("buildContextBlock", () => {
 
   // ─── Selective injection tests ───────────────────────────────────
 
+  // @lat: [[tests#Injector Tests#Selective searches by prompt]]
   it("selective: searches by prompt and returns relevant entries", () => {
     store.setSemantic("pref.commit_style", "conventional commits", 0.9, "user");
     store.setSemantic("project.rosie.di", "Dagger dependency injection", 0.95, "consolidation");
@@ -70,12 +76,14 @@ describe("buildContextBlock", () => {
     assert.ok(stats.semantic > 0);
   });
 
+  // @lat: [[tests#Injector Tests#Selective always includes lessons]]
   it("selective: always includes lessons regardless of prompt", () => {
     const { text } = buildContextBlock(store, undefined, "something totally unrelated xyz");
     assert.ok(text.includes("Learned Corrections"));
     assert.ok(text.includes("DON'T:"));
   });
 
+  // @lat: [[tests#Injector Tests#Selective filters lessons by relevance]]
   it("selective: filters lessons by relevance when config is selective", () => {
     // Add lessons in different categories
     store.addLesson("Always verify exploit PoC before submission", "bug-bounty", "user", false);
@@ -94,18 +102,21 @@ describe("buildContextBlock", () => {
     assert.ok(writeText.includes("conventional commits"), "should include general lessons");
   });
 
+  // @lat: [[tests#Injector Tests#Selective mode all includes all lessons]]
   it("selective: mode 'all' still includes all lessons", () => {
     const { text } = buildContextBlock(store, undefined, "something totally unrelated xyz", { lessonInjection: "all" });
     assert.ok(text.includes("Learned Corrections"));
     assert.ok(text.includes("DON'T:"));
   });
 
+  // @lat: [[tests#Injector Tests#Selective includes project context when cwd matches]]
   it("selective: includes project context when cwd matches", () => {
     const { text } = buildContextBlock(store, "/workplace/samfp/Rosie", "how do I build");
     // Should find rosie entries via project slug search
     assert.ok(text.includes("rosie"));
   });
 
+  // @lat: [[tests#Injector Tests#Selective returns only lessons when prompt matches nothing]]
   it("selective: returns only lessons when prompt matches nothing", () => {
     const { text, stats } = buildContextBlock(store, undefined, "zzzzqqqq xyzzy nonsense");
     // No semantic hits, but lessons should still be there
