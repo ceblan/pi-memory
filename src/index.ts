@@ -17,7 +17,7 @@
  * - memory_lessons: list learned corrections
  * - memory_stats: show memory statistics
  */
-import type { ExtensionAPI, AgentToolResult } from "@mariozechner/pi-coding-agent";
+import type { ExtensionAPI, AgentToolResult } from "@earendil-works/pi-coding-agent";
 import { Type, type TSchema } from "@sinclair/typebox";
 import { join } from "node:path";
 import { homedir } from "node:os";
@@ -117,7 +117,6 @@ export default function (pi: ExtensionAPI) {
   let pendingAssistantMessages: string[] = [];
   let sessionCwd: string = "";
   let sessionId: string | undefined;
-  let cachedCtx: any = null;
   let resolvedDbPath: string = DEFAULT_DB_PATH;
   let injectorConfig: InjectorConfig = readSettingsConfig();
 
@@ -126,7 +125,6 @@ export default function (pi: ExtensionAPI) {
   pi.on("session_start", async (_event, ctx) => {
     try {
       sessionCwd = ctx.cwd;
-      cachedCtx = ctx;
       sessionId = (ctx as any).sessionId ?? (ctx as any).session?.id;
 
       // Resolve per-agent DB path from local settings or cwd
@@ -137,8 +135,16 @@ export default function (pi: ExtensionAPI) {
 
       const stats = store.stats();
       if (stats.semantic + stats.lessons > 0) {
-        ctx.ui.setStatus("pi-memory", `Memory: ${stats.semantic} facts, ${stats.lessons} lessons`);
-        setTimeout(() => ctx.ui.setStatus("pi-memory", ""), 5000);
+        // Resolve ui eagerly: capturing ctx in a timer trips pi ≥0.86's stale-ctx guard.
+        const ui = ctx.ui;
+        ui.setStatus("pi-memory", `Memory: ${stats.semantic} facts, ${stats.lessons} lessons`);
+        setTimeout(() => {
+          try {
+            ui.setStatus("pi-memory", "");
+          } catch {
+            // Session replaced before the timer fired — nothing to clear.
+          }
+        }, 5000);
       }
     } catch (err: any) {
       ctx.ui.notify(`pi-memory: failed to open store: ${err.message}`, "warning");
@@ -194,12 +200,16 @@ export default function (pi: ExtensionAPI) {
     pendingAssistantMessages = [];
   });
 
-  pi.on("session_shutdown", async () => {
+  pi.on("session_shutdown", async (_event, ctx) => {
     if (!store) return;
 
     // Immediate visual feedback — user sees this as soon as C-c C-c fires
-    if (cachedCtx) {
-      cachedCtx.ui.setStatus("pi-memory", "🧠 Consolidating memory...");
+    // Use the ctx passed to this event (never a cached one): cached ctx goes
+    // stale after session replacement and pi ≥0.86 throws on access.
+    try {
+      ctx.ui.setStatus("pi-memory", "🧠 Consolidating memory...");
+    } catch {
+      // Stale ctx — skip the status indicator, consolidation continues.
     }
 
     // Consolidate if we have enough conversation
