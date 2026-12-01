@@ -5,7 +5,7 @@ Persistent memory for [pi](https://github.com/badlogic/pi-mono). Learns correcti
 ## Features
 
 - **Automatic learning** — Extracts preferences, project patterns, and corrections from conversations at session end via LLM consolidation
-- **Context injection** — Automatically adds relevant memory into every new session's system prompt
+- **Context injection** — Automatically attaches relevant memory to every turn as a session message, without touching the system prompt
 - **Corrections stick** — Mistakes you correct once become permanent lessons (e.g. "use sed for daily notes, not echo >>")
 - **Complements session-search** — session-search finds *what you did*, pi-memory remembers *what you learned*
 
@@ -60,7 +60,7 @@ Or add to `~/.pi/agent/settings.json`:
 ## How It Works
 
 1. **`session_start`** — Opens the SQLite store, shows memory stats briefly in the status bar
-2. **`before_agent_start`** — Builds a `<memory>` context block from stored facts and lessons, appends it to the system prompt
+2. **`before_agent_start`** — Builds a `<memory>` context block from stored facts and lessons and returns it as a custom turn message, leaving the system prompt byte-identical so the provider cache prefix stays warm
 3. **`agent_end`** — Collects conversation messages for later consolidation
 4. **`session_shutdown`** — Runs LLM consolidation (via `pi -p --print`) to extract structured knowledge, then closes the store
 
@@ -76,7 +76,7 @@ Only facts with confidence ≥ 0.8 are stored. Lessons are deduplicated using ex
 
 ### Injection
 
-At session start, stored memory is organized into sections (preferences, project context scoped to cwd, tool preferences, lessons, user identity) and injected as a `<memory>` block in the system prompt. The block is capped at 8KB.
+On each turn, stored memory is organized into sections (preferences, project context scoped to cwd, tool preferences, lessons, user identity) and attached to the run as a `<memory>` block. The block is capped at 8KB.
 
 **Selective lesson injection** — By default, all lessons are injected into every session. When you have many lessons across different domains, this can waste context. Enable selective mode to filter lessons by relevance:
 

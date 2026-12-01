@@ -6,7 +6,7 @@ Index of all documentation sections in this project.
 
 - [[overview]] — Architecture, lifecycle, tools, storage, and configuration overview
 - [[store]] — SQLite-backed MemoryStore with semantic facts, lessons, FTS5, and transactions
-- [[injector]] — Context block builder for system prompt injection (selective and fallback modes)
+- [[injector]] — Context block builder for turn-message injection (selective and fallback modes)
 - [[consolidator]] — LLM-powered knowledge extraction from session conversations
 - [[extension]] — Extension entry point with lifecycle hooks, tools, and commands
 - [[tests]] — Test specifications with `require-code-mention` enforcement

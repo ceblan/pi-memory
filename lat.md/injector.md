@@ -1,6 +1,8 @@
 # Context Injector
 
-Builds a `<memory>` XML block from stored facts and lessons for system prompt injection. Two modes: selective (search-based) and fallback (prefix-based dump).
+Builds a `<memory>` XML block from stored facts and lessons for injection into a run. Two modes: selective (search-based) and fallback (prefix-based dump).
+
+The extension delivers the block as a custom turn message on `before_agent_start`, never by editing the system prompt.
 
 ## Selective Injection
 

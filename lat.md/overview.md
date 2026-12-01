@@ -12,7 +12,7 @@ The system hooks into the session lifecycle to extract knowledge at session end 
 
 Five pi lifecycle hooks manage the memory pipeline: `session_start`, `before_agent_start`, `agent_end`, `session_before_switch`, and `session_shutdown`.
 
-At session start the store opens and stats are shown. Before each agent run, a `<memory>` block is injected into the system prompt. At agent end, messages are queued. At session switch or shutdown, queued messages are consolidated via LLM.
+At session start the store opens and stats are shown. Before each agent run, a `<memory>` block is attached to the run as a custom message, leaving the system prompt untouched. At agent end, messages are queued. At session switch or shutdown, queued messages are consolidated via LLM.
 
 ## Tools and Commands
 

@@ -6,7 +6,7 @@
  *
  * Lifecycle:
  * - session_start: open store, inject memory into status
- * - before_agent_start: inject memory context into system prompt
+ * - before_agent_start: attach relevant memory to the run as a turn message
  * - agent_end: queue messages for consolidation
  * - session_shutdown: consolidate and close store
  *
@@ -151,14 +151,17 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
+  // @lat: [[extension#Session Lifecycle Hooks]]
   pi.on("before_agent_start", async (event, ctx) => {
     if (!store) return;
+    // Runs started by a custom message have no prompt to search against.
+    if (event.messageType !== "user") return;
 
     const { text } = buildContextBlock(store, ctx.cwd, event.prompt, injectorConfig);
     if (!text) return;
 
     return {
-      systemPrompt: `${event.systemPrompt}\n\n${text}`,
+      message: { customType: "pi-memory", content: text, display: false },
     };
   });
 

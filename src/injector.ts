@@ -1,5 +1,5 @@
 /**
- * Builds a context block from memory for injection into the system prompt.
+ * Builds a context block from memory for injection into a run as a turn message.
  *
  * Two modes:
  * - Selective (prompt provided): search semantic memory for entries relevant

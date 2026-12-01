@@ -4,7 +4,9 @@ Main extension module (`src/index.ts`) registering lifecycle hooks, tools, and c
 
 ## Session Lifecycle Hooks
 
-Five hooks manage the pipeline: `session_start` opens store and shows stats, `before_agent_start` injects context, `agent_end` collects messages, `session_before_switch` consolidates on switch, `session_shutdown` consolidates and closes.
+Five hooks manage the pipeline: `session_start` opens the store, `before_agent_start` attaches context to the run, `agent_end` collects messages, `session_before_switch` consolidates, `session_shutdown` closes.
+
+`before_agent_start` returns `{ message: { customType: "pi-memory", content, display: false } }` and never rewrites `systemPrompt`. Pi stores that message in the session and sends it with the turn, so the system prompt stays byte-identical between turns and the provider cache prefix survives. Runs with `messageType: "custom"` are skipped: they carry no user prompt to search against.
 
 ## Configuration Resolution
 

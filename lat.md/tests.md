@@ -209,3 +209,19 @@ An empty string response returns empty arrays without error.
 ### Handles missing fields gracefully
 
 Entries with missing required fields (no value, no confidence, no rule) are silently dropped rather than causing parse errors.
+
+## Extension Tests
+
+Behavior of the `before_agent_start` handler, driven through a fake `pi` that captures the registered hooks.
+
+### System prompt unchanged across turns
+
+Two runs with different user prompts and several minutes between them return the same effective system prompt, byte for byte, so the provider cache prefix survives every turn.
+
+### Memory arrives as a turn message
+
+Each run returns a `pi-memory` custom message holding the memory relevant to that prompt, and none of the memory that only matches the other prompt.
+
+### Custom message runs get no injection
+
+A run started by `pi.sendMessage(..., { triggerTurn: true })` carries no user prompt, so the handler returns nothing instead of dumping the fallback block.
